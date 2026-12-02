@@ -1,0 +1,25 @@
+# Render Blueprint: Render dashboard -> New -> Blueprint -> pick this repo.
+# You will be asked for MONGODB_URI and CLIENT_ORIGIN; JWT_SECRET is generated for you.
+services:
+  - type: web
+    name: teamboard-api
+    runtime: node
+    rootDir: server
+    plan: free
+    # --include=dev: TypeScript is a dev dependency and NODE_ENV=production would otherwise skip it.
+    buildCommand: MONGOMS_DISABLE_POSTINSTALL=1 npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: MONGODB_URI
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
